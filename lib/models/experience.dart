@@ -67,6 +67,8 @@ class Experience {
     this.category = ExperienceCategory.fullTime,
     this.endedAt,
     this.thumbnail,
+    this.categoryDisplay,
+    this.image,
     this.imageUrl,
     this.isOngoing = false,
     this.starCount = 0,
@@ -94,6 +96,12 @@ class Experience {
   final DateTime? endedAt;
 
   final String? thumbnail;
+
+  @JsonKey(includeToJson: false)
+  final String? categoryDisplay;
+
+  @JsonKey(includeToJson: false)
+  final String? image;
 
   @JsonKey(includeToJson: false)
   final String? imageUrl;
