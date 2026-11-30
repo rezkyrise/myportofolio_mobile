@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/models/skill.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
-import 'package:myportofolio_mobile/screens/experience_form.dart';
 import 'package:myportofolio_mobile/theme/portfolio_colors.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
@@ -45,7 +44,17 @@ class _SkillFormPageState extends State<SkillFormPage> {
       await apiClient.createSkill(skill, token: token);
     } on ApiException catch (error) {
       if (error.statusCode == 401) {
-        await authState.logout();
+        authState.clearSession();
+        if (!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Sesi berakhir. Silakan login kembali.'),
+          ),
+        );
+
+        await ensureLoggedIn(context);
+        return;
       }
 
       if (!mounted) return;
@@ -105,20 +114,7 @@ class _SkillFormPageState extends State<SkillFormPage> {
         backgroundColor: pine,
         foregroundColor: onDark,
       ),
-      drawer: LeftDrawer(
-        onHome: () {
-          Navigator.pop(context);
-          Navigator.pop(context);
-        },
-        onAddSkill: () => Navigator.pop(context),
-        onAddExperience: () {
-          Navigator.pop(context);
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (_) => const ExperienceFormPage()),
-          );
-        },
-      ),
+      drawer: const LeftDrawer(current: DrawerPage.addSkill),
       body: LayoutBuilder(
         builder: (context, constraints) => SingleChildScrollView(
           child: ConstrainedBox(

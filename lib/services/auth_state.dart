@@ -28,4 +28,9 @@ class AuthState extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  void clearSession() {
+    _token = null;
+    notifyListeners();
+  }
 }

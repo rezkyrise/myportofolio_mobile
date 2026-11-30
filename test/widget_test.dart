@@ -21,7 +21,7 @@ Future<void> login(WidgetTester tester) async {
   await tapVisible(tester, find.widgetWithText(FilledButton, 'Login'));
 }
 
-ApiClient createTestApiClient() {
+ApiClient createTestApiClient({bool expireExperienceSession = false}) {
   final skills = <Map<String, dynamic>>[];
   final experiences = <Map<String, dynamic>>[];
 
@@ -69,6 +69,10 @@ ApiClient createTestApiClient() {
       }
 
       if (request.method == 'POST' && path == '/api/v1/experiences/') {
+        if (expireExperienceSession) {
+          expireExperienceSession = false;
+          return jsonResponse({'detail': 'Invalid token.'}, 401);
+        }
         final experience = jsonDecode(request.body) as Map<String, dynamic>;
         final createdExperience = {
           ...experience,
@@ -98,8 +102,7 @@ void main() {
     Future<void> tap(Finder finder) => tapVisible(tester, finder);
 
     await tap(find.text('Lihat Skills'));
-    await tap(find.text('Lihat'));
-    expect(find.text('Belum ada skill.'), findsOneWidget);
+    expect(find.text('Belum ada Skill.'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
 
@@ -138,13 +141,8 @@ void main() {
     await tester.pumpAndSettle();
     for (var visit = 0; visit < 2; visit++) {
       await tap(find.text('Lihat Skills'));
-      await tap(find.text('Lihat'));
-      final rows = find.descendant(
-        of: find.byType(BottomSheet),
-        matching: find.byType(ExpansionTile),
-      );
       final titles = tester
-          .widgetList<ExpansionTile>(rows)
+          .widgetList<ListTile>(find.byType(ListTile))
           .map((tile) => (tile.title as Text).data)
           .toList();
 
@@ -175,7 +173,9 @@ void main() {
     (tester) async {
       await tester.binding.setSurfaceSize(const Size(800, 1150));
       addTearDown(() => tester.binding.setSurfaceSize(null));
-      await tester.pumpWidget(MyApp(apiClient: createTestApiClient()));
+      await tester.pumpWidget(
+        MyApp(apiClient: createTestApiClient(expireExperienceSession: true)),
+      );
       Future<void> tap(Finder finder) => tapVisible(tester, finder);
 
       Future<void> openDrawerItem(String name) async {
@@ -192,8 +192,7 @@ void main() {
       }
 
       await tap(find.text('Lihat Experience'));
-      await tap(find.text('Lihat'));
-      expect(find.text('Belum ada pengalaman.'), findsOneWidget);
+      expect(find.text('Belum ada Experience.'), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
 
@@ -245,6 +244,9 @@ void main() {
         expect(find.byType(ExperienceFormPage), findsOneWidget);
       }
 
+      await tap(find.text('Simpan'));
+      expect(find.widgetWithText(FilledButton, 'Login'), findsOneWidget);
+      await login(tester);
       await saveAndCheck('Tutor Kalkulus', day);
       await enter('Judul pengalaman', 'Asisten Praktikum');
       await tap(find.byTooltip('Kosongkan tanggal selesai'));
@@ -252,13 +254,8 @@ void main() {
       await openDrawerItem('Home');
 
       await tap(find.text('Lihat Experience').first);
-      await tap(find.text('Lihat'));
-      final rows = find.descendant(
-        of: find.byType(BottomSheet),
-        matching: find.byType(ExpansionTile),
-      );
       final titles = tester
-          .widgetList<ExpansionTile>(rows)
+          .widgetList<ListTile>(find.byType(ListTile))
           .map((tile) => (tile.title as Text).data)
           .toList();
 

@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/models/experience.dart';
-import 'package:myportofolio_mobile/screens/skill_form.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
 import 'package:myportofolio_mobile/theme/portfolio_colors.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
@@ -119,7 +118,17 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
       await apiClient.createExperience(experience, token: token);
     } on ApiException catch (error) {
       if (error.statusCode == 401) {
-        await authState.logout();
+        authState.clearSession();
+        if (!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Sesi berakhir. Silakan login kembali.'),
+          ),
+        );
+
+        await ensureLoggedIn(context);
+        return;
       }
 
       if (!mounted) return;
@@ -196,19 +205,7 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
         backgroundColor: pine,
         foregroundColor: onDark,
       ),
-      drawer: LeftDrawer(
-        onHome: () {
-          Navigator.popUntil(context, (route) => route.isFirst);
-        },
-        onAddSkill: () {
-          Navigator.pop(context);
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (_) => const SkillFormPage()),
-          );
-        },
-        onAddExperience: () => Navigator.pop(context),
-      ),
+      drawer: const LeftDrawer(current: DrawerPage.addExperience),
       body: DecoratedBox(
         decoration: portfolioBackground,
         child: SafeArea(
